@@ -130,11 +130,10 @@ class Bootstrap {
 	 */
 	public function get() {
 		$remove_link = apply_filters( 'inc2734_wp_breadcrumbs_remove_last_link', true );
-		foreach ( $this->breadcrumbs as $k => $item ) {
-			if ( count( $this->breadcrumbs ) === $k + 1 && $remove_link ) {
-				unset( $item['link'] );
-			}
+		$breadcrumbs = $this->breadcrumbs;
+		if ( $remove_link && $breadcrumbs ) {
+			unset( $breadcrumbs[ array_key_last( $breadcrumbs ) ]['link'] );
 		}
-		return apply_filters( 'inc2734_wp_breadcrumbs', $this->breadcrumbs );
+		return apply_filters( 'inc2734_wp_breadcrumbs', $breadcrumbs );
 	}
 }

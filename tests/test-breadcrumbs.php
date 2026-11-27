@@ -145,6 +145,26 @@ class BreadcrumbsTest extends WP_UnitTestCase {
 		);
 	}
 
+	public function test_get_can_remove_and_restore_the_last_link() {
+		$this->go_to( get_permalink( $this->front_page_id ) );
+		$breadcrumbs = new \Inc2734\WP_Breadcrumbs\Bootstrap();
+
+		remove_filter( 'inc2734_wp_breadcrumbs_remove_last_link', '__return_false' );
+		$this->assertSame(
+			array(
+				array( 'title' => 'Home', 'link' => home_url( '/' ) ),
+				array( 'title' => 'HOME' ),
+			),
+			$breadcrumbs->get()
+		);
+
+		add_filter( 'inc2734_wp_breadcrumbs_remove_last_link', '__return_false' );
+		$this->assertSame(
+			array( 'title' => 'HOME', 'link' => get_permalink( $this->front_page_id ) ),
+			$breadcrumbs->get()[1]
+		);
+	}
+
 	public function test_category_hierarchy() {
 		$parent_id = $this->factory->term->create(
 			array( 'taxonomy' => 'category', 'name' => 'Parent category' )
