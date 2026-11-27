@@ -47,7 +47,8 @@ class BreadcrumbsTest extends WP_UnitTestCase {
 			$this->taxonomy,
 			[ $this->post_type ],
 			[
-				'public' => true,
+				'public'       => true,
+				'hierarchical' => true,
 			]
 		);
 
@@ -208,6 +209,36 @@ class BreadcrumbsTest extends WP_UnitTestCase {
 				array( 'title' => get_the_title( $post_id ), 'link' => get_permalink( $post_id ) ),
 			),
 			$breadcrumbs->get()
+		);
+	}
+
+	public function test_single_with_filtered_taxonomy_hierarchy() {
+		$post_id = $this->factory->post->create( array( 'post_type' => $this->post_type ) );
+		$parent  = $this->factory->term->create_and_get(
+			array( 'taxonomy' => $this->taxonomy, 'name' => 'Parent term' )
+		);
+		$child   = $this->factory->term->create_and_get(
+			array( 'taxonomy' => $this->taxonomy, 'name' => 'Child term', 'parent' => $parent->term_id )
+		);
+		wp_set_object_terms( $post_id, array( $this->category_id ), 'category' );
+		wp_set_object_terms( $post_id, array( $child->term_id ), $this->taxonomy );
+
+		$this->go_to( get_permalink( $post_id ) );
+		add_filter(
+			'inc2734_wp_breadcrumbs_main_taxonomy',
+			function () {
+				return $this->taxonomy;
+			}
+		);
+
+		$breadcrumbs = new \Inc2734\WP_Breadcrumbs\Bootstrap();
+		$this->assertSame(
+			array(
+				array( 'title' => $parent->name, 'link' => get_term_link( $parent ) ),
+				array( 'title' => $child->name, 'link' => get_term_link( $child ) ),
+				array( 'title' => get_the_title( $post_id ), 'link' => get_permalink( $post_id ) ),
+			),
+			array_slice( $breadcrumbs->get(), -3 )
 		);
 	}
 

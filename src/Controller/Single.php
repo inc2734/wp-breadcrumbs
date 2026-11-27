@@ -67,7 +67,7 @@ class Single extends Base {
 
 		$main_term = apply_filters( 'inc2734_wp_breadcrumbs_main_term', $terms[0], $terms, $main_taxonomy, get_the_ID() );
 
-		$this->set_ancestors( $main_term->term_id, $taxonomy );
+		$this->set_ancestors( $main_term->term_id, $main_term->taxonomy );
 		$this->set( $main_term->name, get_term_link( $main_term ) );
 	}
 }
