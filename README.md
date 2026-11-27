@@ -93,6 +93,6 @@ add_filter(
 		return $tsf_main_term ? get_term( $tsf_main_term ) : $main_term;
 	},
 	10,
-	3
+	4
 );
 ```
